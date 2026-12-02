@@ -43,22 +43,19 @@ include_once (TEMPLATE_PATH . '/head.php');
         <?php
           /* User Information */
           if (isset($_SESSION['user_name']) && $_SESSION['user_role'] == 1) { // Only display when user is logged in
-            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/admin/">Admin Dashboard</a></li>';
-            echo '<li class="nav-item"><a class="nav-link" href="#">New Page</a></li>';
+            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/admin/">Admin Dashboard</a></li>';;
           }
         ?>
         <?php
           /* User Information */
           if (isset($_SESSION['user_name']) && $_SESSION['user_role'] == 2) { // Only display when user is logged in
-            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/user/">User Dashboard</a></li>';
-            echo '<li class="nav-item"><a class="nav-link" href="#">New Page</a></li>';
+            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/user/">User Dashboard</a></li>';;
           }
         ?>
         <?php
           /* User Information */
           if (isset($_SESSION['user_name']) && $_SESSION['user_role'] == 3) { // Only display when user is logged in
-            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/guest/">Guest Dashboard</a></li>';
-            echo '<li class="nav-item"><a class="nav-link" href="#">New Page</a></li>';
+            echo '<li class="nav-item"><a class="nav-link" href="' . BASE_URL . '/dashboards/guest/">Guest Dashboard</a></li>';;
           }
         ?>
       </ul>
