@@ -23,15 +23,26 @@ SimpleFinance/
 ├── index.php          Login page (the homepage, must stay at the top level)
 ├── pages/             Other public pages: create account, forgot password, login failed
 ├── dashboards/        Where users land after logging in: admin/, user/, guest/
-├── templates/         Shared head, navbar and footer, plus blank_page.php to copy for new pages
+│                      user/index.php sends users to the finance dashboard,
+│                      user/settings.php is the profile settings page
+├── templates/         Shared head, navbar, sidebar and footer, plus blank_page.php to copy for new pages
 ├── php/               Code that runs behind the scenes: form handlers, login/session checks,
-│                      database connection (config.php, path.php) and start.php
+│                      database connection (config.php, path.php), finance.php and start.php
 ├── assets/            css/, js/ and img/
-├── mockups/           Plain HTML design mockups (not part of the running app)
+├── mockups/           The finance pages: dashboard, accounts, transactions, reports, receipt
+│                      (started as mockups, now connected to the database)
+├── tests/             registration_transaction.php (run from the command line)
 └── src/db/            schema.sql and seeds.sql
 ```
 
 A page and the code that handles its form live in different folders: for example, `pages/create_account.php` shows the form and `php/create_account_submit.php` saves the new account.
+
+### Finance pages
+
+- Dashboard, Accounts, Transactions, Reports and Receipt are in `mockups/`. Their forms post to `php/transaction_submit.php`, `php/account_submit.php`, `php/add_receipt_submit.php` and the delete handlers.
+- Settings is `dashboards/user/settings.php`. It starts with `include_once (realpath(dirname(__FILE__, 3).'/php/user_page.php'));` which logs the user in, checks the role and loads `php/finance.php` (`h()`, `csrf_field()`, `get_profile()`, ...). Its form posts to `php/settings_submit.php`.
+- Every query filters by the logged-in user's id, so one user can never see or change another user's data.
+- Add `?month=2026-10` (or `?month=all`) to the dashboard or reports URL to pick a month. Transactions can also be searched by description, category or account.
 
 Use the constants from `php/path.php` for links and includes instead of relative paths like `./` or `../`:
 
@@ -55,7 +66,7 @@ The folder **must** be named `SimpleFinance` and live in `C:\xampp\htdocs`, beca
 cd C:/xampp/htdocs
 git clone https://github.com/raeann-mclean/SimpleFinance.git
 cd SimpleFinance
-git checkout test
+git checkout main
 
 ```
 
