@@ -7,14 +7,12 @@
   include_once (realpath(dirname(__FILE__).'/path.php'));
   include_once (ROOT_PATH . '/php/config.php');
 
-  session_start();
-
-  // Not logged in, send to the login page
-  if (!isset($_SESSION['login_user'])) {
-    header("location: " . BASE_URL . "/index.php");
+  if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+  if (!isset($_SESSION['login_user']) || !is_string($_SESSION['login_user'])) {
+    header('Location: ' . BASE_URL . '/');
     exit();
   }
-
+  
   $user_check = $_SESSION['login_user'];
   // Check user and get roll session from database
 

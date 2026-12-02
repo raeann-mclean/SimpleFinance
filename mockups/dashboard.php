@@ -155,7 +155,7 @@
     <?php $active_page = 'dashboard'; ?>
     <div class="d-flex min-vh-100 m-0">
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
-      <main role="main" class="flex-grow-1 p-4">
+      <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1>Simple Finance Dashboard</h1>
         <p>Welcome to Simple Finance<?= !empty($_SESSION['user_first']) ? ', ' . e($_SESSION['user_first']) : '' ?></p>
 

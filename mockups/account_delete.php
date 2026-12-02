@@ -75,7 +75,7 @@
     <?php $active_page = 'accounts'; ?>
     <div class="d-flex min-vh-100 m-0" style="margin-top: 56px;">
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
-      <main role="main" class="flex-grow-1 p-4">
+      <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1>Delete Account</h1>
         <p>Are you sure you want to delete this account? This can't be undone.</p>
 

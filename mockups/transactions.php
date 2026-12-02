@@ -26,7 +26,15 @@
   if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
     $month = '';  
   }
-  $category_id = filter_var($_GET['category_id'] ?? '', FILTER_VALIDATE_INT) ?: 0;  
+  $category_id = filter_var($_GET['category_id'] ?? '', FILTER_VALIDATE_INT) ?: 0;
+
+  /* search box (Drew) - matches description, category or account name */
+  $query = '';
+  if (isset($_GET['q']) && is_string($_GET['q'])) {
+    $query = mb_substr(trim($_GET['q']), 0, 120);
+  }
+  /* treat % _ ! as normal characters, not LIKE wildcards */
+  $pattern = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $query) . '%';
 
   $stmt = $db_connection->prepare(
     "SELECT DISTINCT DATE_FORMAT(t.transaction_date, '%Y-%m') AS ym
@@ -61,8 +69,10 @@
     WHERE a.user_id = ?
       AND (? = '' OR DATE_FORMAT(t.transaction_date, '%Y-%m') = ?)
       AND (? = 0 OR t.category_id = ?)
+      AND (? = '' OR t.description LIKE ? ESCAPE '!' OR c.category_name LIKE ? ESCAPE '!' OR a.account_name LIKE ? ESCAPE '!')
     ORDER BY t.transaction_date DESC, t.transaction_id DESC");
-  $stmt->bind_param("issii", $user_id, $month, $month, $category_id, $category_id);
+  $stmt->bind_param("issiissss", $user_id, $month, $month, $category_id, $category_id,
+                    $query, $pattern, $pattern, $pattern);
   $stmt->execute();
   $transactions = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
   $stmt->close();
@@ -102,7 +112,7 @@
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
 
       <!-- main-->
-      <main role="main" class="flex-grow-1 p-4">
+      <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1>Transactions</h1>
         <p>View your recent transactions</p>
         <div class="btn-group mb-4" role="group" aria-label="Transaction actions">
@@ -121,7 +131,12 @@
           <div class="alert alert-danger" role="alert"><?= e($tx_error) ?></div>
         <?php endif; ?>
 
-        <form method="GET" class="row g-2 align-items-end mb-4">
+        <form method="GET" class="row g-2 align-items-end mb-4" role="search" aria-label="Search and filter transactions">
+          <div class="col-sm-12 col-md-4">
+            <label for="transaction-search" class="form-label">Search</label>
+            <input id="transaction-search" class="form-control" type="search" name="q" maxlength="120"
+                   value="<?= e($query) ?>" placeholder="Try rent, groceries, or checking">
+          </div>
           <div class="col-sm-4 col-md-3">
             <label for="month" class="form-label">Month</label>
             <select class="form-select" id="month" name="month">
@@ -145,7 +160,7 @@
             </select>
           </div>
           <div class="col-auto">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i>Filter</button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Search</button>
             <a href="<?= BASE_URL ?>/mockups/transactions.php" class="btn btn-outline-secondary">Reset</a>
           </div>
         </form>
@@ -179,6 +194,9 @@
           </div>
         </div>
 
+        <p id="search-results" role="status" aria-live="polite">
+          <?= count($transactions) ?> transaction<?= count($transactions) == 1 ? '' : 's' ?> found<?php if ($query !== ''): ?> for "<?= e($query) ?>"<?php endif; ?>.
+        </p>
         <div class="table-responsive">
           <table class="table table-striped table-hover">
             <thead class="table-dark">
@@ -194,7 +212,7 @@
             <tbody>
               <?php if (empty($transactions)): ?>
                 <tr>
-                  <td colspan="6" class="text-center text-muted py-4">No transactions found.</td>
+                  <td colspan="6" class="text-center text-muted py-4">No transactions found. Try another search or click Reset.</td>
                 </tr>
               <?php endif; ?>
               <?php foreach ($transactions as $t): ?>

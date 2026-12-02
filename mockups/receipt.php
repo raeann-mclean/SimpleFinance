@@ -91,7 +91,7 @@
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
 
       <!-- main -->
-      <main role="main" class="flex-grow-1 p-4">
+      <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1>Receipt</h1>
         <p>Add your receipt to add to transactions</p>
         <div class="btn-group mb-4" role="group" aria-label="Transaction actions">

@@ -115,7 +115,7 @@
     <div class="d-flex min-vh-100 m-0" style="margin-top: 56px;">
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
 
-      <main role="main" class="flex-grow-1 p-4">
+      <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1><?= $editing ? 'Edit Transaction' : 'Add Transaction' ?></h1>
         <p><?= $editing ? 'Change the details and save.' : 'Record a new income or expense.' ?></p>
 
