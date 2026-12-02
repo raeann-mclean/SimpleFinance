@@ -55,7 +55,7 @@ ini_set('display_errors', 0); // set to 1 to display errors, 0 to hide them
 
   <?php include_once (TEMPLATE_PATH . '/header.php'); // Include header.php ?>
 
-    <?php $active_page = 'dashboard'; ?>
+    <?php $active_page = ''; ?>
     <div class="d-flex vh-100 m-0">
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
 
