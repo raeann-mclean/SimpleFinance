@@ -38,13 +38,15 @@ if (isset($_POST['submit'])) {
     // SQL query to fetch information and find match user
     $select_users = $db_connection->prepare(
         // SQL query to fetch user details
-        "SELECT u.user_id, u.role_id, cr.username
+        "SELECT u.user_id, u.role_id, cr.username, c.first_name, r.role_type
          FROM Users u
          JOIN Credentials cr ON u.user_id = cr.user_id
+         JOIN Contacts c ON u.contact_id = c.contact_id
+         JOIN Roles r ON u.role_id = r.role_id
          WHERE cr.username = ? AND cr.password_salted = ? LIMIT 1");
     $select_users->bind_param("ss", $username, $pass);
     $select_users->execute();
-    $select_users->bind_result($user_id, $user_role, $username);
+    $select_users->bind_result($user_id, $user_role, $username, $first_name, $user_type);
     $select_users->store_result();
 
     //Checking the result of the query for a match and results only found 1 match
@@ -57,11 +59,15 @@ if (isset($_POST['submit'])) {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['login_user']=$username;
         $_SESSION['user_role'] = $user_role;
+        // header needs these to show the name and logout link
+        $_SESSION['user_first'] = $first_name;
+        $_SESSION['user_name'] = $username;
+        $_SESSION['user_type'] = $user_type;
         // Redirect based on user role
         if ($_SESSION['user_role'] == 1) {
           header("location: " . BASE_URL . "/dashboards/admin");
         } elseif ($_SESSION['user_role'] == 2) {
-          header("location:" . BASE_URL . "/dashboards/user");
+          header("location:" . BASE_URL . "/mockups/dashboard.php");
         } elseif ($_SESSION['user_role'] == 3) {
           header("location:" . BASE_URL . "/dashboards/guest");
         } else {
@@ -77,7 +83,7 @@ if (isset($_POST['submit'])) {
     exit();
   }
   // close the mysql connection
-  $select_user->close();
+  $select_users->close();
 } else {
   // Direct access without POST data
   header("location: " . SRC_PATH . "/logout.php"); 
