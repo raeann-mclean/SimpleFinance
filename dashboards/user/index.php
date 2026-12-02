@@ -3,8 +3,9 @@
  * User Index Page
  *
  * @author    Joshua Connor <connorj4@southernct.edu>
+ * @author James Montgomery
  * @copyright 2026 
- * @date      2026-02-24
+ * @date      2026-11-17
  * @version   1.0
  * new update: 2026-06-01
  */

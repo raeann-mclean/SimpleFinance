@@ -32,6 +32,11 @@ if (!isset($active_page)) {
       </a>
     </li>
     <li class="nav-item">
+      <a href="<?php echo BASE_URL; ?>/mockups/receipt.php" class="nav-link text-white <?php echo ($active_page === 'receipt') ? 'active' : ''; ?>" <?php if ($active_page === 'receipt') echo 'style="background-color: #1a0f8a;"'; ?>>
+        <i class="bi bi-receipt me-2"></i>Receipt
+      </a>
+    </li>
+    <li class="nav-item">
       <a href="<?php echo BASE_URL; ?>/mockups/settings.php" class="nav-link text-white <?php echo ($active_page === 'settings') ? 'active' : ''; ?>" <?php if ($active_page === 'settings') echo 'style="background-color: #1a0f8a;"'; ?>>
         <i class="bi bi-gear me-2"></i>Settings
       </a>
