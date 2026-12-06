@@ -16,6 +16,7 @@ if ($user_role != 3) {
   // Access Denied
   $_SESSION['message'] = "Access Denied";
   // Redirect to logout, and stop here so the protected page is never sent
-  header("location: " . SRC_PATH . "/logout.php");
+  $destinations = [1 => 'admin', 2 => 'user', 3 => 'guest'];
+  header('Location: ' . BASE_URL . '/dashboards/' . ($destinations[$user_role] ?? 'guest') . '/');
   exit();
 }

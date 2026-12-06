@@ -7,19 +7,8 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  /* must be logged in to see accounts */
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
   $stmt = $db_connection->prepare(
     "SELECT a.account_id, a.account_name, a.account_type, a.starting_balance,
@@ -62,9 +51,6 @@
   ];
 
 
-  function money($amount) {
-    return ($amount < 0 ? '-' : '') . '$' . number_format(abs($amount), 2);
-  }
 
   /* safely print values into the HTML */
   function e($value) {
@@ -90,6 +76,7 @@
 
         <div class="btn-group mb-4" role="group" aria-label="Account actions">
           <a href="<?= BASE_URL ?>/mockups/account_form.php" class="btn btn-primary">Add Account</a>
+          <button type="submit" form="acct-pick" formaction="<?= BASE_URL ?>/mockups/account_form.php" class="btn btn-secondary">Edit Account</button>
           <button type="submit" form="acct-pick" formaction="<?= BASE_URL ?>/mockups/account_delete.php"
                   class="btn btn-danger">Delete Account</button>
         </div>
@@ -105,7 +92,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-wallet2 me-2"></i>Total Assets</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-wallet2 me-2"></i>Total Assets</h5>
                 <p class="card-text fs-4 fw-bold text-success"><?= money($total_assets) ?></p>
               </div>
             </div>
@@ -113,7 +100,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-credit-card me-2"></i>Credit Owed</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-credit-card me-2"></i>Credit Owed</h5>
                 <p class="card-text fs-4 fw-bold text-danger"><?= money($total_owed) ?></p>
               </div>
             </div>
@@ -121,7 +108,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-graph-up me-2"></i>Net Worth</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-graph-up me-2"></i>Net Worth</h5>
                 <p class="card-text fs-4 fw-bold text-primary"><?= money($net_worth) ?></p>
               </div>
             </div>
@@ -144,7 +131,7 @@
                   <div class="d-flex justify-content-between align-items-start">
                     <h5 class="card-title">
                       <label for="acct_<?= e($a['account_id']) ?>">
-                        <i class="bi <?= e($info['icon']) ?> me-2"></i><?= e($a['account_name']) ?>
+                        <i aria-hidden="true" class="bi <?= e($info['icon']) ?> me-2"></i><?= e($a['account_name']) ?>
                       </label>
                     </h5>
                     <input class="form-check-input mt-1" type="radio" form="acct-pick" name="id"

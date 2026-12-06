@@ -7,10 +7,9 @@
  * @version   1.0
  */
 
-include_once (realpath(dirname(__FILE__).'/path.php'));
-include_once (realpath(dirname(__FILE__).'/config.php'));
-
-session_start();
+require_once __DIR__ . '/finance_page.php';
+require_post();
+require_once __DIR__ . '/receipt_storage.php';
 
 $list_page = BASE_URL . "/mockups/transactions.php";
 
@@ -29,6 +28,8 @@ $user_id = (int)$_SESSION['user_id'];
 
 $transaction_id = filter_var($_POST['transaction_id'] ?? '', FILTER_VALIDATE_INT) ?: 0;
 
+$images = db_all($db_connection, 'SELECT r.file_name FROM Receipts r JOIN Transactions t ON t.transaction_id = r.transaction_id JOIN Accounts a ON a.account_id = t.account_id WHERE a.user_id = ? AND t.transaction_id = ?', 'ii', $user_id, $transaction_id);
+
 try {
     $stmt = $db_connection->prepare(
         "DELETE t FROM Transactions t
@@ -44,6 +45,7 @@ try {
 }
 
 if ($deleted > 0) {
+    foreach ($images as $image) remove_receipt_file($image['file_name']);
     $_SESSION['tx_success'] = "Transaction deleted.";
 } else {
     $_SESSION['tx_error'] = "That transaction couldn't be deleted.";

@@ -7,19 +7,8 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  /* must be logged in to see reports */
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
 
 
@@ -40,7 +29,7 @@
 
 
   $this_month = date('Y-m');
-  $month = $_GET['month'] ?? '';
+  $month = is_string($_GET['month'] ?? null) ? $_GET['month'] : '';
   if ($month !== 'all' && !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
 
     $month = in_array($this_month, $months) || empty($months) ? $this_month : $months[0];
@@ -84,9 +73,6 @@
   $net_savings    = $total_income - $total_expenses;
 
   $savings_rate   = $total_income > 0 ? round($net_savings / $total_income * 100) : null;
-  function money($amount) {
-    return ($amount < 0 ? '-' : '') . '$' . number_format(abs($amount), 2);
-  }
 
   /* safely print values into the HTML */
   function e($value) {
@@ -110,7 +96,7 @@
 
         <div class="dropdown mb-4">
           <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-calendar3 me-1"></i><?= e($period_label) ?>
+            <i aria-hidden="true" class="bi bi-calendar3 me-1"></i><?= e($period_label) ?>
           </button>
           <ul class="dropdown-menu">
             <li>
@@ -131,7 +117,7 @@
           <div class="col-md-6">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-bar-chart me-2"></i>Monthly Spending</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-bar-chart me-2"></i>Monthly Spending</h5>
                 <p class="card-text">Spending by category for <?= e($period_label) ?>.</p>
                 <ul class="list-group list-group-flush">
                   <?php if (empty($spending)): ?>
@@ -160,7 +146,7 @@
           <div class="col-md-6">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-pie-chart me-2"></i>Income vs Expenses</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-pie-chart me-2"></i>Income vs Expenses</h5>
                 <p class="card-text">Overview of your income and expenses for <?= e($period_label) ?>.</p>
                 <ul class="list-group list-group-flush">
                   <li class="list-group-item d-flex justify-content-between">Total Income <span class="fw-bold text-success"><?= money($total_income) ?></span></li>
@@ -178,7 +164,7 @@
           <div class="col-12">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-calendar-range me-2"></i>Month by Month</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-calendar-range me-2"></i>Month by Month</h5>
                 <p class="card-text">Track your spending trends over time.</p>
                 <div class="table-responsive">
                   <table class="table table-hover mb-0">

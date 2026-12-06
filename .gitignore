@@ -1,0 +1,5 @@
+.env
+var/
+test-results/
+node_modules/
+*.log

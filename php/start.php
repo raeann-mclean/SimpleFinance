@@ -8,6 +8,8 @@
  * @version   1.0
  */
 
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit(); }
+
 error_reporting(-1);
 ini_set('display_errors', 'On');
 
@@ -23,7 +25,8 @@ try {
   $db_connection = new mysqli(DB_HOST, DB_USER, DB_PASSWORD, '', DB_PORT)
     OR die("Connection failed: " . $db_connection->connect_error);
 } catch (Exception $e) {
-  echo 'Caught exception: ',  $e->getMessage(), nl2br("\r\n");
+  fwrite(STDERR, 'Database connection failed: ' . $e->getMessage() . "\n");
+  exit(1);
 }
 
 /* Check if database is there or will create it */
@@ -42,6 +45,13 @@ $prep_stmt->close();
 /* Change to the created database */
 $db_connection->select_db(DB_NAME);
 $db_connection->set_charset("utf8mb4");
+
+$existing = $db_connection->query('SHOW TABLES');
+if ($existing->num_rows > 0 && !in_array('--reset', $argv, true)) {
+    fwrite(STDERR, "Database already contains tables. Run php bin/migrate.php to preserve records. Use --reset only to intentionally erase the demo database.\n");
+    exit(1);
+}
+$existing->free();
 
 /* Drop all tables for clean install */
 $db_connection->query('SET foreign_key_checks = 0');

@@ -1,54 +1,13 @@
-<?php
-/**
- * Forgot Password  Page
- *
- * @author    Joshua Connor <connorj4@southernct.edu>
- * @copyright 2026 
- * @date      2026-02-24
- * @version   1.0
- */
-
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
-
-  /* Start The Session */
-  session_start(); 
-
-?>
-<!doctype html>
-<html lang="en">
-  <head>
-    <?php include_once TEMPLATE_PATH . "/head.php"; ?>
-  </head>
-  <body>
-    <?php include_once TEMPLATE_PATH . "/header.php"; ?>
-    <main id="main-content" tabindex="-1" role="main" class="container">
-      <div class="row justify-content-sm-center">
-        <div class="col-sm-4">
-          <h1>Account Recovery</h1>
-          <form action="./db/recovery.php" method="post">
-            <div class="input-group mb-3">
-              <label for="email" class="visually-hidden">Email address</label>
-              <input type="email" class="form-control" id="email" placeholder="Enter Email" name="email" required>
-            </div>
-            <?php
-              /* Error Message */
-              if (isset($error)) {
-                // uses bootstrap alert style for error messages
-                echo '<div class="alert alert-danger" role="alert">' . $error . '</div>';
-              }
-            ?>
-            <button type="submit" class="btn btn-primary">Next</button>
-          </form>
-          <hr />
-          <p class="text-center">
-            <small>
-              <a href="<?php echo BASE_URL; ?>/pages/create_account.php">Create An Account</a> | <a href="<?php echo BASE_URL; ?>/">Login</a>
-            </small>
-          </p>
-        </div>
-      </div>
-    </main>
-    <?php include_once TEMPLATE_PATH . "/footer.php"; ?>
-  </body>
-</html>
+<?php require_once dirname(__DIR__) . '/php/security.php'; ?>
+<!doctype html><html lang="en"><head><?php include TEMPLATE_PATH . '/head.php'; ?></head><body>
+<?php include TEMPLATE_PATH . '/header.php'; ?>
+<main id="main-content" tabindex="-1" class="container py-4"><div class="col-md-6 mx-auto">
+<h1>Account Recovery</h1><p>Enter your username and the email address on your account to request a reset link.</p>
+<?php include ROOT_SRC_PATH . '/error_rprt.php'; ?>
+<form action="<?= SRC_PATH ?>/request_password_reset.php" method="post">
+<?= csrf_field() ?>
+<label class="form-label" for="username">Username</label><input id="username" name="username" class="form-control mb-3" maxlength="255" autocomplete="username" required>
+<label class="form-label" for="email">Email address</label><input type="email" id="email" name="email" class="form-control mb-3" maxlength="255" autocomplete="email" required>
+<button type="submit" class="btn btn-primary">Send reset link</button>
+</form><p class="mt-3"><a href="<?= BASE_URL ?>/">Return to login</a></p>
+</div></main><?php include TEMPLATE_PATH . '/footer.php'; ?></body></html>

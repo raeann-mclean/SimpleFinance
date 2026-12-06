@@ -7,18 +7,8 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
 
 
@@ -55,9 +45,6 @@
     'cash'     => 'Cash',
   ];
 
-  function money($amount) {
-    return ($amount < 0 ? '-' : '') . '$' . number_format(abs($amount), 2);
-  }
 
   /* safely print values into the HTML */
   function e($value) {
@@ -81,7 +68,7 @@
 
         <div class="card mb-4" style="max-width: 560px;">
           <div class="card-body p-3">
-            <h5 class="card-title fw-normal"><i class="bi bi-exclamation-triangle me-2 text-danger"></i><?= e($a['account_name']) ?></h5>
+            <h5 class="card-title fw-normal"><i aria-hidden="true" class="bi bi-exclamation-triangle me-2 text-danger"></i><?= e($a['account_name']) ?></h5>
             <table class="table table-sm mb-0">
               <tr><th class="fw-normal text-muted">Type</th><td><?= e($type_labels[$a['account_type']] ?? $a['account_type']) ?></td></tr>
               <tr><th class="fw-normal text-muted">Balance</th><td class="fw-bold"><?= money($a['balance']) ?></td></tr>
@@ -100,9 +87,10 @@
         </div>
 
         <form action="<?= SRC_PATH ?>/account_delete_submit.php" method="POST" class="d-flex gap-2">
+          <?= csrf_field() ?>
           <input type="hidden" name="account_id" value="<?= e($a['account_id']) ?>">
           <a href="<?= BASE_URL ?>/mockups/accounts.php" class="btn btn-outline-secondary">Cancel</a>
-          <button type="submit" class="btn btn-danger"><i class="bi bi-trash me-1"></i>Yes, Delete Account</button>
+          <button type="submit" class="btn btn-danger"><i aria-hidden="true" class="bi bi-trash me-1"></i>Yes, Delete Account</button>
         </form>
       </main>
     </div>

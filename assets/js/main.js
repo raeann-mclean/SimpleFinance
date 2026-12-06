@@ -22,6 +22,9 @@
   setTheme(read('sf-theme') === 'dark' ? 'dark' : 'light');
   setTextSize(read('sf-large-text') === 'true');
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form[data-confirm]').forEach(form => {
+      form.addEventListener('submit', event => { if (!confirm(form.dataset.confirm)) event.preventDefault(); });
+    });
     setTheme(root.dataset.bsTheme);
     setTextSize(root.dataset.textSize === 'large');
     document.getElementById('theme-toggle')?.addEventListener('click', () => {

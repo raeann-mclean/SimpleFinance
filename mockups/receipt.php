@@ -7,18 +7,8 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  if (empty($_SESSION['user_id'])){
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
   /* accounts of users */
   $accounts = [];
@@ -94,9 +84,7 @@
       <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
         <h1>Receipt</h1>
         <p>Add your receipt to add to transactions</p>
-        <div class="btn-group mb-4" role="group" aria-label="Transaction actions">
-          <button type="button" class="btn btn-primary">Add Receipt</button>
-        </div>
+
 
         <?php if ($receipt_success): ?>
           <div class="alert alert-success" role="alert"><?= e($receipt_success) ?></div>
@@ -112,13 +100,14 @@
           </div>
         <?php endif; ?>
 
-        <form action="<?= SRC_PATH ?>/add_receipt_submit.php" method="POST">
+        <form action="<?= SRC_PATH ?>/add_receipt_submit.php" method="POST" enctype="multipart/form-data">
+          <?= csrf_field() ?>
           <div class="row g-4">
 
             <div class="col-lg-6">
               <div class="card h-100">
                 <div class="card-body p-3">
-                  <h5 class="card-title fw-normal"><i class="bi bi-shop me-2"></i>Details</h5>
+                  <h5 class="card-title fw-normal"><i aria-hidden="true" class="bi bi-shop me-2"></i>Details</h5>
                   <p class="card-text mb-3">Where and when you made the purchase</p>
 
                   <div class="mb-3">
@@ -176,7 +165,7 @@
             <div class="col-lg-6">
               <div class="card h-100">
                 <div class="card-body p-3">
-                  <h5 class="card-title fw-normal"><i class="bi bi-cash-stack me-2"></i>Amount</h5>
+                  <h5 class="card-title fw-normal"><i aria-hidden="true" class="bi bi-cash-stack me-2"></i>Amount</h5>
                   <p class="card-text mb-3">Enter the total, or leave it blank to add up subtotal, tax and tip</p>
 
                   <div class="row g-3">
@@ -219,12 +208,25 @@
 
           </div>
 
+          <div class="mt-4"><label for="receipt_image" class="form-label">Receipt image (optional)</label>
+            <input class="form-control" id="receipt_image" name="receipt_image" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="receipt-image-help">
+            <p id="receipt-image-help" class="form-text">PNG, JPEG or WebP, up to 5 MB and 12 million pixels. Only you can view the saved image.</p>
+          </div>
           <div class="d-flex justify-content-end gap-2 mt-4">
             <button type="reset" class="btn btn-outline-secondary">Clear</button>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Save Receipt</button>
+            <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="bi bi-check-lg me-1"></i>Save Receipt</button>
           </div>
         </form>
 
+        <section class="mt-5"><h2>Saved receipt images</h2>
+        <?php $images = db_all($db_connection, 'SELECT r.receipt_id, t.description, t.transaction_date FROM Receipts r JOIN Transactions t ON t.transaction_id = r.transaction_id JOIN Accounts a ON a.account_id = t.account_id WHERE a.user_id = ? ORDER BY r.receipt_id DESC', 'i', $user_id); ?>
+        <?php if (!$images): ?><p>No receipt images saved yet.</p><?php endif; ?>
+        <ul class="list-group"><?php foreach ($images as $image): ?><li class="list-group-item d-flex flex-wrap align-items-center gap-3">
+          <a href="<?= SRC_PATH ?>/receipt_image.php?id=<?= (int) $image['receipt_id'] ?>" target="_blank" rel="noopener"><?= h($image['description']) ?> — <?= h($image['transaction_date']) ?> (view image)</a>
+          <form method="post" action="<?= SRC_PATH ?>/receipt_delete_submit.php" data-confirm="Remove this image? The expense will be kept.">
+            <?= csrf_field() ?><input type="hidden" name="receipt_id" value="<?= (int) $image['receipt_id'] ?>"><button class="btn btn-outline-danger btn-sm" type="submit">Remove image</button>
+          </form>
+        </li><?php endforeach; ?></ul></section>
       </main>
     </div>
 

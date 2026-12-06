@@ -3,7 +3,7 @@
 // DATABASE CONNECTION
 //======================================================================
 
-$directory = "/SimpleFinance"; // Change to your project folder
+$directory = rtrim(getenv('SF_BASE_PATH') === false ? '/SimpleFinance' : getenv('SF_BASE_PATH'), '/');
 
 /* Define base url path */
 DEFINE("BASE_URL", $directory);

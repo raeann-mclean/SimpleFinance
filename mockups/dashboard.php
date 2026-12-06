@@ -7,19 +7,8 @@
  * @version   2.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  /* must be logged in to see the dashboard */
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
   $stmt = $db_connection->prepare(
     "SELECT DISTINCT DATE_FORMAT(t.transaction_date, '%Y-%m') AS ym
@@ -33,7 +22,7 @@
   $stmt->close();
 
   $this_month = date('Y-m');
-  $month = $_GET['month'] ?? '';
+  $month = is_string($_GET['month'] ?? null) ? $_GET['month'] : '';
   if ($month !== 'all' && !preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
   
     $month = in_array($this_month, $months) || empty($months) ? $this_month : $months[0];
@@ -134,9 +123,6 @@
   $stmt->close();
 
 
-  function money($amount) {
-    return ($amount < 0 ? '-' : '') . '$' . number_format(abs($amount), 2);
-  }
 
   /* safely print values into the HTML */
   function e($value) {
@@ -161,7 +147,7 @@
 
         <div class="dropdown">
           <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <i class="bi bi-calendar3 me-1"></i><?= e($period_label) ?>
+            <i aria-hidden="true" class="bi bi-calendar3 me-1"></i><?= e($period_label) ?>
           </button>
           <ul class="dropdown-menu">
             <li>
@@ -184,7 +170,7 @@
           <div class="col-md-6 col-xl-3">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-arrow-down-circle me-2"></i>Income</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-arrow-down-circle me-2"></i>Income</h5>
                 <p class="card-text fs-4 fw-bold text-success"><?= money($income) ?></p>
               </div>
             </div>
@@ -192,7 +178,7 @@
           <div class="col-md-6 col-xl-3">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-cart me-2"></i>Spent</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-cart me-2"></i>Spent</h5>
                 <p class="card-text fs-4 fw-bold text-danger"><?= money($expenses) ?></p>
               </div>
             </div>
@@ -200,7 +186,7 @@
           <div class="col-md-6 col-xl-3">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-wallet2 me-2"></i>Balance</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-wallet2 me-2"></i>Balance</h5>
                 <p class="card-text fs-4 fw-bold <?= $balance < 0 ? 'text-danger' : 'text-primary' ?>"><?= money($balance) ?></p>
                 <p class="card-text small text-muted">income minus spent</p>
               </div>
@@ -209,7 +195,7 @@
           <div class="col-md-6 col-xl-3">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-cash-stack me-2"></i>Left to Spend</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-cash-stack me-2"></i>Left to Spend</h5>
                 <?php if ($has_budgets): ?>
                   <p class="card-text fs-4 fw-bold <?= $left_to_spend < 0 ? 'text-danger' : 'text-primary' ?>"><?= money($left_to_spend) ?></p>
                   <p class="card-text small text-muted">of <?= money($budget_total) ?> budgeted</p>
@@ -227,7 +213,7 @@
           <div class="col-lg-7">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-bar-chart me-2"></i>Spending by Category</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-bar-chart me-2"></i>Spending by Category</h5>
                 <p class="card-text text-muted"><?= e($period_label) ?></p>
 
                 <?php if (empty($spending)): ?>
@@ -268,7 +254,7 @@
           <div class="col-lg-5">
             <div class="card h-100">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-clock-history me-2"></i>Recent Transactions</h5>
                 <p class="card-text text-muted"><?= e($period_label) ?></p>
 
                 <?php if (empty($recent)): ?>

@@ -9,11 +9,11 @@
  * @version   1.0
  */
 ?>
-<footer class="footer fixed-bottom">
+<footer class="footer">
   <div class="container py-2">
     <div class="row">
       <div class="col-sm fs-6 text-center">
-        <small>&copy; <?php echo date("Y");?> CSC 235 James Montgomery </small>
+        <small>&copy; <?php echo date("Y");?> CSC 235 · Simple Finance Team </small>
       </div>
     </div>
   </div>
@@ -25,6 +25,6 @@
 
 
 <!-- Required for bootstrap -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+<script src="<?php echo ASSET_URL; ?>/vendor/bootstrap/bootstrap.bundle.min.js"></script>
 
 <!-- Custom app javascript -->

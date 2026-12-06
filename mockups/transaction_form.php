@@ -7,18 +7,8 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
 
   /* Edit mode when an id is given, otherwise Add mode */
   $transaction_id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT) ?: 0;
@@ -47,7 +37,7 @@
     $stmt->close();
 
     if (!$row) {
-      $_SESSION['tx_error'] = "That transaction couldn't be found BAD.";
+      $_SESSION['tx_error'] = "That transaction couldn't be found.";
       header("location: " . BASE_URL . "/mockups/transactions.php");
       exit();
     }
@@ -124,11 +114,12 @@
         <?php endif; ?>
 
         <form action="<?= SRC_PATH ?>/transaction_submit.php" method="POST" style="max-width: 720px;">
+          <?= csrf_field() ?>
           <input type="hidden" name="transaction_id" value="<?= e($transaction_id) ?>">
 
           <div class="card">
             <div class="card-body p-3">
-              <h5 class="card-title fw-normal"><i class="bi bi-arrow-left-right me-2"></i>Details</h5>
+              <h5 class="card-title fw-normal"><i aria-hidden="true" class="bi bi-arrow-left-right me-2"></i>Details</h5>
 
               <div class="mb-3">
                 <label class="form-label d-block">Type <span class="text-danger">*</span></label>
@@ -202,7 +193,7 @@
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a href="<?= BASE_URL ?>/mockups/transactions.php" class="btn btn-outline-secondary">Cancel</a>
             <button type="submit" class="btn btn-primary">
-              <i class="bi bi-check-lg me-1"></i><?= $editing ? 'Save Changes' : 'Add Transaction' ?>
+              <i aria-hidden="true" class="bi bi-check-lg me-1"></i><?= $editing ? 'Save Changes' : 'Add Transaction' ?>
             </button>
           </div>
         </form>

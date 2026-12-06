@@ -12,7 +12,7 @@
   include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
 
   /* Start The Session */
-  session_start(); 
+  require_once ROOT_SRC_PATH . '/security.php';
 
 ?>
 <!doctype html>
@@ -28,6 +28,7 @@
           <h1>Create Account</h1>
           <?php include ROOT_SRC_PATH . '/error_rprt.php'; ?>
           <form action="<?php echo SRC_PATH; ?>/create_account_submit.php" method="post">
+          <?= csrf_field() ?>
             <div class="input-group mb-3">
               <label for="first_name" class="visually-hidden">First name</label>
               <input type="text" class="form-control" id="first_name" placeholder="Enter First Name" name="first_name" required>
@@ -50,7 +51,7 @@
             </div>
             <div class="input-group mb-3">
               <label for="exampleInputPassword1" class="visually-hidden">Password</label>
-              <input type="password" class="form-control" id="exampleInputPassword1" placeholder="Password" name="password" required>
+              <input type="password" class="form-control" id="exampleInputPassword1" placeholder="Password (8–72 characters)" name="password" minlength="8" maxlength="72" autocomplete="new-password" required>
             </div>
             <div class="input-group mb-3">
               <label for="street" class="visually-hidden">Street address</label>

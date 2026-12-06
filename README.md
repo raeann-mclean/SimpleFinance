@@ -1,202 +1,146 @@
-# SimpleFinance
+# Simple Finance — CSC 235
 
-A classroom personal-finance prototype with role-based login, searchable database transactions, persistent display preferences, and atomic account registration.
+A PHP and MariaDB classroom app for recording income and expenses, tracking monthly budgets, and managing bills and savings goals. This version builds on the team project at [raeann-mclean/SimpleFinance](https://github.com/raeann-mclean/SimpleFinance). The September Node/SQLite prototype is a separate earlier implementation.
 
-The application builds on a basic database login project. This is a starting point for building a web application using mariaDB on XAMPP. This is intended to be a learning tool only and is not intended for production use. Students are free to use this for ONLY school projects.
+## Run with XAMPP
 
-## Stack
+Requirements: PHP 8.1 or newer with MySQLi, mbstring, fileinfo, and GD, plus MariaDB. Current XAMPP installations include these components. The app bundles Bootstrap 5.3.8 and Bootstrap Icons 1.13.1, including their licenses, so the interface works without a CDN connection.
 
-The project was built using [xampp] (https://www.apachefriends.org/index.html)
-XAMPP should be installed locally in order to run this program.
+1. Put the project in `C:\xampp\htdocs\SimpleFinance`.
+2. Start Apache and MySQL in the XAMPP Control Panel.
+3. Open a terminal in the project folder. For a **new, disposable demo database**, run:
 
-- Apache
-- MariaDB
-- PHP 8 (the version that comes with current XAMPP)
-
-## INSTRUCTIONS
-
-Run the files in a PHP and MariaDB environment, preferably XAMPP on a local computer. The project is a teaching tool.
-
-## PROJECT STRUCTURE
-
-```
-SimpleFinance/
-├── index.php          Login page (the homepage, must stay at the top level)
-├── pages/             Other public pages: create account, forgot password, login failed
-├── dashboards/        Where users land after logging in: admin/, user/, guest/
-│                      user/index.php sends users to the finance dashboard,
-│                      user/settings.php is the profile settings page
-├── templates/         Shared head, navbar, sidebar and footer, plus blank_page.php to copy for new pages
-├── php/               Code that runs behind the scenes: form handlers, login/session checks,
-│                      database connection (config.php, path.php), finance.php and start.php
-├── assets/            css/, js/ and img/
-├── mockups/           The finance pages: dashboard, accounts, transactions, reports, receipt
-│                      (started as mockups, now connected to the database)
-├── tests/             registration_transaction.php (run from the command line)
-└── src/db/            schema.sql and seeds.sql
+```powershell
+C:\xampp\php\php.exe bin/setup.php --demo
 ```
 
-A page and the code that handles its form live in different folders: for example, `pages/create_account.php` shows the form and `php/create_account_submit.php` saves the new account.
+4. Visit [http://localhost/SimpleFinance](http://localhost/SimpleFinance).
 
-### Finance pages
+On systems with PHP on PATH, use `php` instead of the full executable path. No npm install is needed to run the application.
 
-- Dashboard, Accounts, Transactions, Reports and Receipt are in `mockups/`. Their forms post to `php/transaction_submit.php`, `php/account_submit.php`, `php/add_receipt_submit.php` and the delete handlers.
-- Settings is `dashboards/user/settings.php`. It starts with `include_once (realpath(dirname(__FILE__, 3).'/php/user_page.php'));` which logs the user in, checks the role and loads `php/finance.php` (`h()`, `csrf_field()`, `get_profile()`, ...). Its form posts to `php/settings_submit.php`.
-- Every query filters by the logged-in user's id, so one user can never see or change another user's data.
-- Add `?month=2026-10` (or `?month=all`) to the dashboard or reports URL to pick a month. Transactions can also be searched by description, category or account.
+### Upgrade an existing team database
 
-Use the constants from `php/path.php` for links and includes instead of relative paths like `./` or `../`:
+Back up the database, pull the changes, then run:
 
-| Constant | Use it for | Example |
-|---|---|---|
-| `BASE_URL` | Links to pages | `<?php echo BASE_URL; ?>/pages/create_account.php` |
-| `SRC_PATH` | Form actions / links to `php/` | `<?php echo SRC_PATH; ?>/logout.php` |
-| `ASSET_URL` | CSS, JS, images | `<?php echo ASSET_URL; ?>/img/logo.svg` |
-| `TEMPLATE_PATH` | Including the head/header/footer | `include_once TEMPLATE_PATH . "/header.php";` |
-| `ROOT_PATH` / `ROOT_SRC_PATH` | Including other PHP files | `include_once ROOT_SRC_PATH . "/config.php";` |
-
-## SETUP (do this once)
-
-You need [XAMPP](https://www.apachefriends.org/index.html) installed (default location `C:\xampp`) and Git.
-
-### 1. Get the code into htdocs
-
-The folder **must** be named `SimpleFinance` and live in `C:\xampp\htdocs`, because the links in `php/path.php` expect `/SimpleFinance`.
-
-```bash
-cd C:/xampp/htdocs
-git clone https://github.com/raeann-mclean/SimpleFinance.git
-cd SimpleFinance
-git checkout main
+```powershell
+C:\xampp\php\php.exe bin/migrate.php
 ```
 
-No Git? On the GitHub page click **Code > Download ZIP**, unzip it into `C:\xampp\htdocs`, and rename the folder from `SimpleFinance-main` to `SimpleFinance`.
+The migration adds bill payment status and the password recovery table. It does **not** drop tables, import fake data, or change existing transactions. Do not import `schema.sql` or `seeds.sql` over your saved records: those are fresh-demo scripts.
 
-If you already have an older copy, run `git checkout main` and `git pull` inside it instead of cloning again.
+The setup command refuses a database that already contains tables. Only `php bin/setup.php --reset --demo` explicitly erases and rebuilds a demo database. Setup and migration scripts cannot run through a web request.
 
-### 2. Start the servers
+### Database and path configuration
 
-Open the **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL**. Both should turn green.
-Check it works by opening http://localhost/ (you should see the XAMPP welcome page).
+The defaults match XAMPP: `localhost:3306`, user `root`, empty password, and database `login_db`. Optional environment variables are:
 
-> If Apache won't start, something else is probably using port 80 (often Skype or IIS). Close that program and try again.
->
-> If MySQL won't start, something else is probably using port 3306 (often another MySQL install). Stop that program and try again.
+| Variable | Purpose |
+| --- | --- |
+| `SF_DB_HOST`, `SF_DB_PORT` | MariaDB address |
+| `SF_DB_USER`, `SF_DB_PASSWORD`, `SF_DB_NAME` | Database credentials and name |
+| `SF_BASE_PATH` | Browser path, default `/SimpleFinance`; set to an empty string when serving the repository as the document root |
+| `SF_APP_URL` | Trusted complete application URL for recovery links, default `http://localhost/SimpleFinance` |
+| `SF_STORAGE_DIR` | Private, persistent storage directory outside the web document root |
+| `SF_MAIL_TRANSPORT` | `file` for the local classroom outbox, or `mail` for a configured PHP mail server |
+| `SF_MAIL_FROM` | Valid sender address when using the `mail` transport |
 
-### 3. Create the login database
+Set these variables in the environment used by PHP/Apache and restart Apache after changes. Keep credentials and private storage out of Git. Avoid changing the storage directory after uploading images unless you also move the saved files.
 
-Open http://localhost/SimpleFinance/php/start.php
+## Sample accounts
 
-You should see "The database tables were successfully created" and "...successfully populated". This creates the `login_db` database with the Roles, Contacts, Users and Credentials tables and 3 sample users. The registration tables explicitly use InnoDB so rollback works.
+The optional demo uses invented information and September/October 2026 transactions.
 
-### 4. Add the finance tables and fake data
+| Username | Password | Access |
+| --- | --- | --- |
+| `johndoe` | `SCSU2024` | Administrator and own finance records |
+| `janesmith` | `SCSU2025` | Own finance records and profile |
+| `charliebrown` | `SCSU2026` | Guest welcome screen, without personal-finance access |
 
-1. Open http://localhost/phpmyadmin
-2. Click **login_db** in the left sidebar.
-3. Click the **Import** tab, choose `C:\xampp\htdocs\SimpleFinance\src\db\schema.sql`, and click **Import** at the bottom of the page.
-4. Do the same again with `src\db\seeds.sql`.
+Public registration always creates an ordinary user. New passwords must have 8–72 characters and use `password_hash()` / `password_verify()`. The original seeded hashes remain supported for the classroom accounts.
 
-Order matters: `start.php` first, then `schema.sql`, then `seeds.sql`.
+## Completed features
 
-> If a page shows `Table 'login_db.transactions' doesn't exist` (or a similar missing table), this step was skipped. Import `schema.sql` and then `seeds.sql`.
+| Screen | Behavior |
+| --- | --- |
+| Dashboard | Monthly or all-time income, expenses, balance, spending by category, and budget comparisons |
+| Accounts | Add, view, edit, and delete financial accounts; calculate balances from starting balances and transactions |
+| Transactions | Add, view, edit, delete, and search descriptions, categories, or account names; combine search with month/category filters |
+| Reports | Monthly history and category totals from the database |
+| Budgets | Add, edit, and delete category limits for a month; compare with actual spending |
+| Bills | Add, edit, delete, and mark bills paid or unpaid; show overdue dates |
+| Savings Goals | Add, edit, delete, and track saved amounts against targets |
+| Receipt | Save an expense with an optional image, view owned images, and remove an image while keeping the expense |
+| Settings | Update the signed-in user's contact information |
+| Recovery | Request a private reset link, set a new password, and invalidate older sessions |
+| Display preferences | Persistent dark/light mode and larger text, keyboard focus, skip links, labeled controls, and responsive navigation |
 
-### 5. Log in
+Bill payment status and savings goal updates do not create transactions or move money. Record actual spending in Transactions. The Dashboard totals use the whole selected period. The Transactions totals reflect the filtered search results.
 
-Go to http://localhost/SimpleFinance and log in with one of the sample users created by `php/start.php` (`johndoe` = admin, `janesmith` = user, `charliebrown` = guest). The local demo credentials are listed below. Never use them for real accounts.
+### Search demo
 
-## LOOKING AT THE DATA
+Sign in as Jane, open Transactions, search `Pet Care`, and show the dog-food and vet-visit records. Search `Trader` to find the grocery records. Reset clears the search and filters. Search uses prepared parameters, checks account ownership, escapes output, and treats `%`, `_`, and `!` as literal characters.
 
-In phpMyAdmin, click **login_db**, then click a **table name** (e.g. `transactions`) and make sure the **Browse** tab is selected.
-Don't click the column names under "Columns" in the sidebar: that opens a form for changing the column itself.
+### Password recovery demo
 
-## RESETTING THE DATABASE
+1. Open **Forgot Password** and enter an account's username and email.
+2. The browser always shows the same acknowledgement, whether the details match or not.
+3. The default local transport writes the message outside the web folder. On the computer running the app, read a test account's latest message with:
 
-- **Fresh fake data only:** re-import `src/db/seeds.sql`. It clears the finance tables first, so you won't get duplicates.
-- **Everything from scratch:** run `start.php` again, then re-import `schema.sql` and `seeds.sql`.
-  `start.php` deletes **every** table in `login_db`, including the finance tables, so always re-import both files after running it.
-
-After pulling changes that touch `src/db/`, re-import `schema.sql` and `seeds.sql` to stay in sync with the team.
-
-## DATABASE LOGIN
-
-XAMPP's default MySQL user is `root` with no password, which is the default in `php/db_settings.php`. If your database uses different credentials, set the optional `SF_DB_HOST`, `SF_DB_PORT`, `SF_DB_USER`, `SF_DB_PASSWORD`, and `SF_DB_NAME` environment variables. Keep passwords out of Git. The defaults remain `localhost:3306`, `root`, an empty password, and `login_db`. The bundled SQL imports use `login_db`.
-
-## BOOTSTRAP
-
-This is a popular HTML CSS, and JS library included in this project. To make updates simpler and faster, see the documentation for how to use it.
-[bootstrap docs](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
-
-
-## Extra-credit features
-
-| Requirement | Implementation | How to demonstrate |
-|---|---|---|
-| Working search | `mockups/transactions.php` queries MariaDB with prepared MySQLi parameters. It searches descriptions, categories, and account names, scoped to the signed-in user's accounts. | Sign in as Jane, open Transactions, search `Pet Care`, then click **Reset**. |
-| Dark/light button | `templates/header.php` and `assets/js/main.js` toggle Bootstrap's `data-bs-theme`. The choice survives reloads using localStorage. | Click **Switch to dark mode**, reload, then click **Switch to light mode**. |
-| Accessibility feature | **Use larger text** increases the root font size from 100% to 125% and persists the choice. A skip link, visible keyboard focus, explicit form labels, table headers, and result announcements support keyboard and screen-reader use. | Toggle larger text. Reload. Press Tab on a fresh page and Enter on **Skip to main content**. |
-| Documented README | This `README.md` describes setup, tables, features, sample accounts, limitations, and verification. | Follow the setup and demo steps below. |
-| MySQLi rollback | `php/account_service.php` wraps Contacts, Users, and Credentials inserts in `begin_transaction()`, `commit()`, and `rollback()`. A duplicate username fails the final insert and rolls back the preceding inserts. | Run the transaction test below, or submit an existing username in Create Account. |
-
-### Local sample accounts
-
-| Username | Password | Role |
-|---|---|---|
-| `johndoe` | `SCSU2024` | Administrator |
-| `janesmith` | `SCSU2025` | User |
-| `charliebrown` | `SCSU2026` | Guest |
-
-These are fake, seeded classroom accounts from `php/start.php`. New registrations use `password_hash()` and `password_verify()`. Login retains compatibility with the original seeded hashes.
-
-### Search behavior
-
-1. Log in and open **Transactions** in the sidebar.
-2. Type a description, category, or account name and click **Search** or press Enter. Search works together with the Month and Category filters.
-3. Jane's `Pet Care` search returns the dog-food and vet-visit transactions. `Trader` returns two grocery purchases.
-4. **Reset** clears the search and filters and shows all of the current user's transactions. Unknown terms display an empty-result message.
-5. `%`, `_`, and `!` are treated as literal characters rather than SQL wildcards. Search values and displayed database values are escaped for HTML output.
-
-The finance schema and seed import are required (setup step 4). Search has no write side effects.
-
-### Accessibility and display preferences
-
-Both display buttons are native buttons that support Enter and Space and expose their toggle state with `aria-pressed`. **Use standard text** restores normal font size. The first keyboard focus target is **Skip to main content**. At narrow widths, expand the navigation menu to reach the display controls. Preferences are local to the current browser. If browser storage is blocked, the buttons still work on the current page.
-
-### Rollback verification
-
-Run this after setup step 3. It uses `login_db` and removes its own test account when it finishes, so your data is left as it was. From the project directory, run:
-
-```bash
-php tests/registration_transaction.php
+```powershell
+C:\xampp\php\php.exe bin/read-outbox.php janesmith
 ```
 
-With default Windows XAMPP, use:
+4. Open that message's link, enter matching new passwords, and sign in again.
+
+Links expire after 30 minutes, work once, and have hashed tokens in the database. Recovery throttles repeat requests. Resetting the password invalidates all older sessions. For actual email delivery, configure PHP's mail service, `SF_MAIL_TRANSPORT=mail`, `SF_MAIL_FROM`, and `SF_APP_URL`. The classroom file transport sends no email.
+
+### Receipt images
+
+Choose a PNG, JPEG, or WebP up to 5 MB and 12 million pixels. The app decodes and saves a new PNG under a random name. It keeps files outside the web folder and serves them through an authenticated ownership check. Deleting an expense or financial account also cleans up its receipt files. The default storage location is a private `.simplefinance-*` folder under the server user's profile, with a temporary-directory fallback if no profile exists. Use `SF_STORAGE_DIR` for a durable deployment location. Set PHP's `upload_max_filesize` to at least `6M` and `post_max_size` to at least `8M` to support the full upload limit.
+
+## Database
+
+Authentication uses Roles, Contacts, Users, and Credentials. Finance uses eight tables: Transaction_Types, Accounts, Categories, Transactions, Budgets, Receipts, Bills, and Savings_Goals. Password_Resets supports the recovery flow. See [the ERDs and schema changes](docs/database.md).
+
+Account registration wraps the Contacts, Users, and Credentials inserts in a MySQLi transaction. A failed insert rolls back the preceding inserts. Every protected finance route verifies the session and user role. Every state-changing form checks a CSRF token. Changing a password or reaching the eight-hour session limit requires a fresh login.
+
+## Verification
+
+Run the database service checks after setup and migration. They create uniquely named fixtures, clean them up, and preserve existing accounts:
 
 ```powershell
 C:\xampp\php\php.exe tests/registration_transaction.php
+C:\xampp\php\php.exe tests/feature_services.php
 ```
 
-The test creates a uniquely named account and checks that all three inserts commit. It then attempts a second registration using the same username. The duplicate fails at Credentials, after Contacts and Users have been inserted in the transaction. The test verifies that the row counts remain unchanged, proving rollback removed those partial records. It checks the new password hash and cleans up its own test account in a `finally` block. It never runs `start.php` or resets existing tables.
+The recovery service test uses the default **file** mail transport and private test messages. It checks unknown recovery details, hashed tokens, throttling, password changes, expired links, and single use.
 
-Expected output:
+For browser checks, create a **disposable database whose name starts with `sf_test_`**, run `bin/setup.php --demo` against it, and point a separate local app server at that same database. Browser checks change seeded demo records. Never point them at your regular database.
 
-```text
-PASS: successful registration commits all three rows
-PASS: failed third INSERT rolls back Contacts and Users
-PASS: new account password verifies
-PASS: test fixture cleaned up
+```powershell
+$env:SF_DB_NAME = "sf_test_finance"
+$env:SF_BASE_PATH = ""
+$env:SF_APP_URL = "http://127.0.0.1:8123"
+C:\xampp\php\php.exe bin/setup.php --demo
+C:\xampp\php\php.exe -S 127.0.0.1:8123
 ```
 
-If upgrading an existing database, ensure Contacts, Users, and Credentials use InnoDB. Running the setup from scratch creates the correct engines but erases local data as described above.
+In another terminal, set the same database and URL variables, then run:
 
-### Short presentation demo
+```powershell
+npm ci
+npx playwright install chromium
+npm run test:browser
+```
 
-1. Sign in as `janesmith` and open Transactions.
-2. Search for `Pet Care`, then point out the two saved results.
-3. Switch to dark mode and reload to demonstrate persistence.
-4. Toggle larger text, then return to standard text and light mode.
-5. Click **Reset** and try a term with no matches.
-6. Sign out and try registering with the existing `janesmith` username. Explain the error and the rollback test.
+Set `SF_PHP_BINARY` to the PHP executable if `php` is not on PATH. Browser checks cover finance screens, search, persistent display controls, planning records, account editing, image upload restrictions, ownership boundaries, token checks, and mobile page width. Screenshots go to the ignored `test-results/` folder.
 
-### Current project limits
+## Presentation and submission
 
-The Dashboard, Accounts, Transactions (with search), Reports, Receipt and Settings pages all use the database, and transactions and accounts can be added, edited and deleted. Password recovery is not implemented, and Bills, Savings Goals and receipt images have tables but no pages yet. The sample database contains fake September and October 2026 records. This is an educational application, not a live banking service.
+- [Final presentation content and speaking cues](docs/final-presentation.md)
+- [Database diagrams](docs/database.md)
+- [Demo and submission guide](docs/submission.md)
+- [Dashboard screenshot](docs/screenshots/dashboard.png)
+- [Search screenshot](docs/screenshots/transaction-search.png)
+
+Contributions in the presentation follow repository evidence. Confirm the complete team roster and any contributions made outside Git before presenting. This is a local classroom app with manual entries and invented demo data. It has no bank connection or automatic money transfers. Public hosting and a production email service are separate deployment work.
