@@ -7,12 +7,8 @@
  * @version   1.0
  */
 
-include_once (realpath(dirname(__FILE__).'/path.php'));
-
-
-include_once (realpath(dirname(__FILE__).'/config.php'));
-
-session_start();
+require_once __DIR__ . '/finance_page.php';
+require_post();
 
 $list_page = BASE_URL . "/mockups/transactions.php";
 $form_page = BASE_URL . "/mockups/transaction_form.php";
@@ -90,13 +86,10 @@ if (mb_strlen($description) > 255) {
 }
 
 /* amount: a number above 0 */
-$amount_raw = trim($_POST['amount'] ?? '');
-if (!is_numeric($amount_raw) || $amount_raw <= 0) {
-    back_with_error("Please enter an amount greater than $0.00.", $form_page);
-}
-$amount = round((float)$amount_raw, 2);
-if ($amount > 99999999.99) {
-    back_with_error("That amount is too large.", $form_page);
+try {
+    $amount = decimal_amount(input_text($_POST, 'amount'));
+} catch (InvalidArgumentException $error) {
+    back_with_error($error->getMessage(), $form_page);
 }
 
 /* date: a real date in YYYY-MM-DD form */

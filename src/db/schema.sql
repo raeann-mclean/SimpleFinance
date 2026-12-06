@@ -90,6 +90,7 @@ CREATE TABLE Bills(
     bill_name varchar(255) NOT NULL,
     amount decimal(10,2) NOT NULL CHECK (amount > 0),
     due_date date NOT NULL,
+    paid_on date NULL,
     PRIMARY KEY(bill_id),
     FOREIGN KEY(user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
     INDEX(user_id, due_date));
@@ -102,3 +103,20 @@ CREATE TABLE Savings_Goals(
     current_amount decimal(10,2) NOT NULL DEFAULT 0.00 CHECK (current_amount >= 0),
     PRIMARY KEY(goal_id),
     FOREIGN KEY(user_id) REFERENCES Users(user_id) ON DELETE CASCADE);
+-- Add features without dropping or replacing existing records.
+ALTER TABLE Bills ADD COLUMN IF NOT EXISTS paid_on DATE NULL;
+CREATE TABLE IF NOT EXISTS Password_Resets (
+    token_hash CHAR(64) NOT NULL PRIMARY KEY,
+    user_id INT NOT NULL,
+    created_at DATETIME NOT NULL,
+    expires_at DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES Users(user_id) ON DELETE CASCADE,
+    INDEX (user_id), INDEX (expires_at)
+) ENGINE=InnoDB;
+
+-- Basic choices are available even without the optional demo data.
+INSERT INTO Transaction_Types (type_id, type_name) VALUES (1, 'Income'), (2, 'Expense');
+INSERT INTO Categories (category_id, user_id, category_name) VALUES
+(1, NULL, 'Salary'), (2, NULL, 'Side Income'), (3, NULL, 'Rent'),
+(4, NULL, 'Groceries'), (5, NULL, 'Utilities'), (6, NULL, 'Dining Out'),
+(7, NULL, 'Transportation'), (8, NULL, 'Entertainment'), (9, NULL, 'Shopping'), (10, NULL, 'School');

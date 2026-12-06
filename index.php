@@ -15,7 +15,7 @@
   $page_name = "home";
 
   /* Start The Session */
-  session_start(); 
+  require_once ROOT_SRC_PATH . '/security.php';
 
 ?>
 <!doctype html>
@@ -30,6 +30,7 @@
         <div class="col-sm-4">
           <h1>Login</h1>
           <form action="<?php echo SRC_PATH; ?>/authenticate.php" method="post">
+          <?= csrf_field() ?>
             <div class="input-group mb-3">
               <label for="exampleInputEmail1" class="visually-hidden">Username</label>
               <input autocomplete="username" type="text" class="form-control" id="exampleInputEmail1" placeholder="Enter username" name="username" required>

@@ -8,13 +8,7 @@ include_once (realpath(dirname(__FILE__).'/user_page.php'));
 
 $back = USER_URL . '/settings.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-  header("location: " . $back);
-  exit();
-}
-if (!csrf_check()) {
-  redirect_with($back, 'error', 'Your session expired. Please try again.');
-}
+require_post();
 
 $first = trim($_POST['first_name'] ?? '');
 $last  = trim($_POST['last_name'] ?? '');

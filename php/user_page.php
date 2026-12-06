@@ -9,7 +9,7 @@
  */
 
 include_once (realpath(dirname(__FILE__).'/session.php'));   // login check + $user_id + $db_connection
-include_once (ROOT_SRC_PATH . '/check_user.php');            // only role 2 (user) may continue
+include_once (ROOT_SRC_PATH . '/finance_page.php');            // administrator or ordinary user may continue
 include_once (ROOT_SRC_PATH . '/finance.php');               // query helpers, h(), money(), csrf
 
 /* Where the user pages live, for links and redirects */

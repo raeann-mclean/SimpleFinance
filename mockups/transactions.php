@@ -7,22 +7,11 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
-
-  /* Start The Session */
-  session_start();
-
-  /* must be logged in to see transactions */
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-  include_once (ROOT_SRC_PATH . '/config.php');
-  $user_id = $_SESSION['user_id'];
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
 
-  $month = $_GET['month'] ?? '';
+
+  $month = is_string($_GET['month'] ?? null) ? $_GET['month'] : '';
   if (!preg_match('/^\d{4}-\d{2}$/', $month)) {
     $month = '';  
   }
@@ -160,7 +149,7 @@
             </select>
           </div>
           <div class="col-auto">
-            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i>Search</button>
+            <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="bi bi-search me-1"></i>Search</button>
             <a href="<?= BASE_URL ?>/mockups/transactions.php" class="btn btn-outline-secondary">Reset</a>
           </div>
         </form>
@@ -169,7 +158,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-arrow-down-circle me-2"></i>Income</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-arrow-down-circle me-2"></i>Income</h5>
                 <p class="card-text fs-4 fw-bold text-success">$<?= number_format($total_income, 2) ?></p>
               </div>
             </div>
@@ -177,7 +166,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-arrow-up-circle me-2"></i>Expenses</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-arrow-up-circle me-2"></i>Expenses</h5>
                 <p class="card-text fs-4 fw-bold text-danger">$<?= number_format($total_expenses, 2) ?></p>
               </div>
             </div>
@@ -185,7 +174,7 @@
           <div class="col-md-4">
             <div class="card">
               <div class="card-body">
-                <h5 class="card-title"><i class="bi bi-piggy-bank me-2"></i>Net</h5>
+                <h5 class="card-title"><i aria-hidden="true" class="bi bi-piggy-bank me-2"></i>Net</h5>
                 <p class="card-text fs-4 fw-bold text-primary">
                   <?= $net < 0 ? '-' : '' ?>$<?= number_format(abs($net), 2) ?>
                 </p>

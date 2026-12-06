@@ -8,11 +8,12 @@
  * @version   1.0
  */
 // 
-if (!isset($_SESSION)) {
+require_once dirname(__DIR__) . '/php/security.php';
+if (session_status() !== PHP_SESSION_ACTIVE) {
     // Only include session if not already started
     include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
     // Include session file
-    include_once (ROOT_PATH . '/php/session.php');
+    include_once (ROOT_PATH . '/php/security.php');
 }
 ?>
 <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -65,7 +66,7 @@ if (!isset($_SESSION)) {
             /* User Information */
             if (isset($_SESSION['user_first']) && isset($_SESSION['user_type'])) {
                 echo 'Welcome ' . htmlspecialchars($_SESSION['user_first'], ENT_QUOTES, 'UTF-8') . ' (' . htmlspecialchars($_SESSION['user_type'], ENT_QUOTES, 'UTF-8') . ')' ;
-                echo ' | <a href="' . SRC_PATH . '/logout.php">Logout</a>';
+                echo '<form method="post" action="' . SRC_PATH . '/logout.php" class="d-inline ms-2">' . csrf_field() . '<button class="btn btn-outline-light btn-sm" type="submit">Logout</button></form>';
             } else {
                 echo 'Not Logged In';
             }

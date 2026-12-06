@@ -9,6 +9,8 @@
  *   include_once (ROOT_SRC_PATH . '/finance.php');
  */
 
+require_once __DIR__ . '/security.php';
+
 //======================================================================
 // SMALL HELPERS
 //======================================================================
@@ -57,24 +59,6 @@ function redirect_with($url, $type, $text) {
 //======================================================================
 // CSRF PROTECTION (stops other sites from submitting our forms)
 //======================================================================
-
-function csrf_token() {
-  if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-  }
-  return $_SESSION['csrf_token'];
-}
-
-/* Put inside every <form method="post"> */
-function csrf_field() {
-  return '<input type="hidden" name="csrf_token" value="' . h(csrf_token()) . '">';
-}
-
-/* Call at the top of every form handler */
-function csrf_check() {
-  $sent = $_POST['csrf_token'] ?? '';
-  return $sent !== '' && hash_equals(csrf_token(), $sent);
-}
 
 //======================================================================
 // MONTH SELECTION (?month=2026-10 or ?month=all)

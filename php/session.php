@@ -1,66 +1,35 @@
 <?php
-
-//======================================================================
-// SESSIONS
-//======================================================================
-
-  include_once (realpath(dirname(__FILE__).'/path.php'));
-  include_once (ROOT_PATH . '/php/config.php');
-
-  if (session_status() !== PHP_SESSION_ACTIVE) session_start();
-  if (!isset($_SESSION['login_user']) || !is_string($_SESSION['login_user'])) {
+require_once __DIR__ . '/security.php';
+require_once __DIR__ . '/config.php';
+$login = $_SESSION['login_user'] ?? null;
+$started = $_SESSION['signed_in_at'] ?? 0;
+$user = null;
+if (is_string($login) && $started > time() - 8 * 60 * 60) {
+    $stmt = $db_connection->prepare('SELECT u.user_id, u.role_id, c.first_name, cr.username,
+        cr.password_salted, r.role_type FROM Users u
+        JOIN Contacts c ON u.contact_id = c.contact_id
+        JOIN Credentials cr ON u.user_id = cr.user_id
+        JOIN Roles r ON u.role_id = r.role_id WHERE cr.username = ?');
+    $stmt->bind_param('s', $login);
+    $stmt->execute();
+    $user = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+}
+// Resetting a password invalidates sessions carrying the old credential hash.
+if (!$user || !hash_equals(hash('sha256', $user['password_salted']), $_SESSION['credential_fingerprint'] ?? '')) {
+    $_SESSION = [];
+    session_regenerate_id(true);
+    $_SESSION['message'] = 'Please sign in to continue.';
     header('Location: ' . BASE_URL . '/');
     exit();
-  }
-  
-  $user_check = $_SESSION['login_user'];
-  // Check user and get roll session from database
-
-  $select_user = $db_connection->prepare(
-    /* Need to update this section FROM table */
-    //"SELECT user_id,username,role_id FROM user WHERE username = ?"
-    "SELECT 
-        u.user_id,
-        u.role_id,
-        c.first_name,
-        cr.username,
-        r.role_type
-    FROM Users u
-    INNER JOIN Contacts c ON u.contact_id = c.contact_id
-    INNER JOIN Credentials cr ON u.user_id = cr.user_id
-    INNER JOIN Roles r ON u.role_id = r.role_id
-    WHERE cr.username = ?");
-  $select_user->bind_param("s", $user_check);
-  $select_user->execute();
-  $select_user->bind_result($user_id, $user_role, $first_name, $username, $user_type);
-  $select_user->fetch();
-
-  # session information
-  $_SESSION['user_id'] = $user_id;
-  $_SESSION['user_role'] = $user_role;
-  $_SESSION['user_first'] = $first_name;
-  $_SESSION['user_name'] = $username;
-  $_SESSION['user_type'] = $user_type;
-  
-  // check if first_name and user_type are set, if not go to login page
-  // This is to prevent users from accessing pages without logging in
-  // or if there is no session
-  // You can add more session checks as needed
-   if(!isset($user_id)){
-    header("location: " . BASE_URL . "/pages/failed.php");
-    exit();
-  }
-  if(!isset($first_name)){
-    header("location: " . BASE_URL . "/pages/failed.php");
-    exit();
-  }
-  if(!isset($user_type)){
-    header("location: " . BASE_URL . "/pages/failed.php");
-    exit();
-  }
-
-  $select_user->close();
-  // Close the mysql connection
-  //mysqli_close($db_connection); 
-
-?>
+}
+$user_id = (int) $user['user_id'];
+$user_role = (int) $user['role_id'];
+$first_name = $user['first_name'];
+$username = $user['username'];
+$user_type = $user['role_type'];
+$_SESSION['user_id'] = $user_id;
+$_SESSION['user_role'] = $user_role;
+$_SESSION['user_first'] = $first_name;
+$_SESSION['user_name'] = $username;
+$_SESSION['user_type'] = $user_type;

@@ -1,4 +1,5 @@
 <?php
+(static function (): void {
 foreach (['error' => 'danger', 'message' => 'success', 'success' => 'success'] as $key => $level) {
     if (isset($_SESSION[$key])) {
         echo '<div class="alert alert-' . $level . '" role="alert">' .
@@ -6,3 +7,4 @@ foreach (['error' => 'danger', 'message' => 'success', 'success' => 'success'] a
         unset($_SESSION[$key]);
     }
 }
+})();

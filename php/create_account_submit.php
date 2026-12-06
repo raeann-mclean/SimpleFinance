@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/path.php';
-session_start();
+require_once __DIR__ . '/security.php';
+require_post();
 function registrationError(string $message): void {
     $_SESSION['error'] = $message;
     header('Location: ' . BASE_URL . '/pages/create_account.php');
@@ -27,6 +28,9 @@ if (!filter_var($account['email'], FILTER_VALIDATE_EMAIL)) {
 }
 if ($account['zip'] !== '' && !preg_match('/^\d{5}$/D', $account['zip'])) {
     registrationError('Please enter a five-digit ZIP code.');
+}
+if (strlen($account['password']) < 8 || strlen($account['password']) > 72) {
+    registrationError('Use a password of 8–72 characters.');
 }
 $account['zip'] = $account['zip'] === '' ? null : $account['zip'];
 try {

@@ -7,17 +7,12 @@
  * @version   1.0
  */
 
-  /* Quick Paths */
-  include_once (realpath(dirname(__FILE__, 2).'/php/path.php'));
+  require_once dirname(__DIR__) . '/php/finance_page.php';
 
-  /* Start The Session */
-  session_start();
-
-  if (empty($_SESSION['user_id'])) {
-    header("location: " . BASE_URL . "/index.php");
-    exit();
-  }
-
+  $account_id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT) ?: 0;
+  $editing = $account_id > 0;
+  $existing = $editing ? db_one($db_connection, 'SELECT account_name, account_type, starting_balance FROM Accounts WHERE account_id = ? AND user_id = ?', 'ii', $account_id, $user_id) : [];
+  if ($editing && !$existing) { http_response_code(404); exit('Account not found.'); }
   /* after a failed save, show the error and what the user typed */
   $acct_error = $_SESSION['acct_error'] ?? null;
   $old = $_SESSION['acct_old'] ?? [];
@@ -27,7 +22,7 @@
     'account_name'     => '',
     'account_type'     => 'checking',
     'starting_balance' => '0.00',
-  ], $old);
+  ], $existing, $old);
 
   /* the four types allowed by the ENUM in schema.sql */
   $types = [
@@ -57,7 +52,7 @@
     <div class="d-flex min-vh-100 m-0" style="margin-top: 56px;">
       <?php include_once TEMPLATE_PATH . "/sidebar.php"; ?>
       <main id="main-content" tabindex="-1" role="main" class="flex-grow-1 p-4">
-        <h1>Add Account</h1>
+        <h1><?= $editing ? 'Edit Account' : 'Add Account' ?></h1>
         <p>Add a bank account, credit card or cash wallet.</p>
 
         <?php if ($acct_error): ?>
@@ -65,9 +60,10 @@
         <?php endif; ?>
 
         <form action="<?= SRC_PATH ?>/account_submit.php" method="POST" style="max-width: 560px;">
+          <?= csrf_field() ?><input type="hidden" name="account_id" value="<?= $account_id ?>">
           <div class="card">
             <div class="card-body p-3">
-              <h5 class="card-title fw-normal"><i class="bi bi-wallet2 me-2"></i>Account Details</h5>
+              <h5 class="card-title fw-normal"><i aria-hidden="true" class="bi bi-wallet2 me-2"></i>Account Details</h5>
 
               <div class="mb-3">
                 <label for="account_name" class="form-label">Account Name <span class="text-danger">*</span></label>
@@ -104,7 +100,7 @@
 
           <div class="d-flex justify-content-end gap-2 mt-4">
             <a href="<?= BASE_URL ?>/mockups/accounts.php" class="btn btn-outline-secondary">Cancel</a>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Add Account</button>
+            <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="bi bi-check-lg me-1"></i><?= $editing ? 'Save changes' : 'Add Account' ?></button>
           </div>
         </form>
       </main>

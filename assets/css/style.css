@@ -49,3 +49,12 @@ footer.footer {
 body {
   padding-bottom: 48px;
 }
+
+/* Allow every finance page to stack navigation on a phone. */
+@media (max-width: 767.98px) {
+  .d-flex.min-vh-100, .app-shell { flex-direction: column; }
+  .sidebar { width: 100% !important; min-height: auto; }
+  main { width: 100%; }
+  .btn-group { display: flex; flex-wrap: wrap; gap: .25rem; }
+}
+.receipt-preview { max-width: 100%; max-height: 65vh; object-fit: contain; }

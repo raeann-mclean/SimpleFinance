@@ -36,7 +36,7 @@
           <div class="col-lg-7">
             <div class="card">
               <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Profile Settings</h5>
+                <h5 class="mb-0"><i aria-hidden="true" class="bi bi-person me-2"></i>Profile Settings</h5>
               </div>
               <div class="card-body">
                 <form method="post" action="<?php echo SRC_PATH; ?>/settings_submit.php">
@@ -68,7 +68,7 @@
           <div class="col-lg-5">
             <div class="card">
               <div class="card-header">
-                <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Account</h5>
+                <h5 class="mb-0"><i aria-hidden="true" class="bi bi-shield-lock me-2"></i>Account</h5>
               </div>
               <ul class="list-group list-group-flush">
                 <li class="list-group-item d-flex justify-content-between">Username <span><?php echo h($profile['username']); ?></span></li>
